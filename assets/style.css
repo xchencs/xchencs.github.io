@@ -439,6 +439,10 @@ p { text-wrap: pretty; }
   color: var(--muted);
 }
 
+.card-text .card-alert {
+  color: var(--rose);
+}
+
 .card-link {
   display: inline-flex;
   align-items: center;
