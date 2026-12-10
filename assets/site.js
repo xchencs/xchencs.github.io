@@ -58,8 +58,9 @@
     if (path === here) a.classList.add('active');
   });
 
-  /* ---------- 论文按 CCF 分区筛选 ---------- */
+  /* ---------- 论文按 CCF 分区 / 发表年份筛选 ---------- */
   var rankSelect = document.getElementById('pub-rank');
+  var yearSelect = document.getElementById('pub-year');
   if (rankSelect) {
     var pubs = Array.prototype.slice.call(document.querySelectorAll('.pubs li'));
     var groupTitles = Array.prototype.slice.call(document.querySelectorAll('.group'));
@@ -74,10 +75,28 @@
       return n;
     };
 
+    /* 年份选项由条目自动生成，与内容保持同步 */
+    if (yearSelect) {
+      var years = [];
+      pubs.forEach(function (li) {
+        var y = li.dataset.year;
+        if (y && years.indexOf(y) === -1) years.push(y);
+      });
+      years.sort(function (a, b) { return b - a; }).forEach(function (y) {
+        var opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = y;
+        yearSelect.appendChild(opt);
+      });
+    }
+
     var apply = function () {
       var want = rankSelect.value;
+      var year = yearSelect ? yearSelect.value : 'all';
       pubs.forEach(function (li) {
-        li.hidden = !(want === 'all' || li.dataset.rank === want);
+        var okRank = want === 'all' || li.dataset.rank === want;
+        var okYear = year === 'all' || li.dataset.year === year;
+        li.hidden = !(okRank && okYear);
       });
       /* 分组标题下若已无条目，则一并隐藏 */
       groupTitles.forEach(function (title) {
@@ -92,6 +111,7 @@
     };
 
     rankSelect.addEventListener('change', apply);
+    if (yearSelect) yearSelect.addEventListener('change', apply);
     apply();
   }
 
